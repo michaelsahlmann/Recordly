@@ -93,6 +93,44 @@ export function getNvencStaticLayoutModeArgs(encodingMode: NativeExportEncodingM
 	}
 }
 
+/**
+ * NVENC settings for offline (non-realtime) exports from rendered frames.
+ * Higher presets, lookahead, adaptive quantization and B-frame references spend
+ * more GPU time per frame for better quality at the same bitrate.
+ */
+export function getNvencRawvideoModeArgs(encodingMode: NativeExportEncodingMode): string[] {
+	const sharedArgs = ["-tune", "hq", "-rc", "vbr", "-spatial-aq", "1", "-temporal-aq", "1"];
+	switch (encodingMode) {
+		case "quality":
+			return [
+				"-preset",
+				"p7",
+				...sharedArgs,
+				"-multipass",
+				"fullres",
+				"-rc-lookahead",
+				"32",
+				"-b_ref_mode",
+				"middle",
+			];
+		case "fast":
+			return ["-preset", "p3", ...sharedArgs, "-rc-lookahead", "8"];
+		case "balanced":
+		default:
+			return [
+				"-preset",
+				"p5",
+				...sharedArgs,
+				"-multipass",
+				"qres",
+				"-rc-lookahead",
+				"16",
+				"-b_ref_mode",
+				"middle",
+			];
+	}
+}
+
 export function formatFfmpegColor(value: string): string {
 	const trimmed = value.trim();
 	const hex = trimmed.match(/^#?([0-9a-f]{6})$/i)?.[1];
@@ -173,6 +211,8 @@ export function buildNativeVideoExportArgs(
 		args.push("-preset", "medium", "-threads", "4");
 	} else if (encoder === "libx264") {
 		args.push(...getLibx264ModeArgs(options.encodingMode));
+	} else if (encoder === "h264_nvenc") {
+		args.push(...getNvencRawvideoModeArgs(options.encodingMode));
 	}
 
 	args.push(

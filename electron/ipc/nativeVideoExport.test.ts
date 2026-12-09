@@ -193,6 +193,39 @@ describe("native static layout command builders", () => {
 		);
 	});
 
+	it("uses high-quality NVENC settings for rawvideo quality exports", () => {
+		const args = buildNativeVideoExportArgs(
+			"h264_nvenc",
+			{
+				width: 1920,
+				height: 1080,
+				frameRate: 30,
+				bitrate: 30_000_000,
+				encodingMode: "quality",
+			},
+			"out.mp4",
+		);
+		const joined = args.join(" ");
+
+		expect(joined).toContain("-c:v h264_nvenc");
+		expect(joined).toContain("-preset p7 -tune hq -rc vbr");
+		expect(joined).toContain("-spatial-aq 1 -temporal-aq 1");
+		expect(joined).toContain("-multipass fullres -rc-lookahead 32");
+		expect(joined).toContain("-b:v 30000000");
+	});
+
+	it("keeps libx264-only flags off NVENC rawvideo exports", () => {
+		const args = buildNativeVideoExportArgs(
+			"h264_nvenc",
+			{ width: 1280, height: 720, frameRate: 60, bitrate: 8_000_000, encodingMode: "fast" },
+			"out.mp4",
+		);
+
+		expect(args).toEqual(expect.arrayContaining(["-preset", "p3"]));
+		expect(args).not.toContain("ultrafast");
+		expect(args).not.toContain("-multipass");
+	});
+
 	it("labels the sRGB transfer in the copied H.264 stream and its MP4 container", () => {
 		const args = buildNativeH264StreamExportArgs({ frameRate: 30, outputPath: "out.mp4" });
 		expect(args.slice(-9)).toEqual([

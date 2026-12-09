@@ -1,3 +1,4 @@
+import { normalizeLightningRuntimePlatform } from "./backendPolicy";
 import { NATIVE_EXPORT_ENGINE_NAME } from "./modernExportConstants";
 import type { ModernExportHooks } from "./modernExportHooks";
 import type { ModernExportSession } from "./modernExportSession";
@@ -30,6 +31,13 @@ export async function tryStartNativeVideoExport(session: Session, hooks: Hooks):
 		});
 		throw error;
 	}
+}
+
+function isLinuxRuntime(): boolean {
+	return (
+		typeof navigator !== "undefined" &&
+		normalizeLightningRuntimePlatform(navigator.userAgent) === "linux"
+	);
 }
 
 export async function startNativeVideoExport(session: Session, hooks: Hooks): Promise<boolean> {
@@ -86,6 +94,15 @@ export async function startNativeVideoExport(session: Session, hooks: Hooks): Pr
 				session,
 				hooks,
 				`H.264 Annex B encoding is not supported at ${session.config.width}x${session.config.height}`,
+			);
+		}
+		if (encoderConfig.hardwareAcceleration === "prefer-software" && isLinuxRuntime()) {
+			// Chromium on Linux has no hardware H.264 encoder for WebCodecs. FFmpeg can
+			// use NVENC (or libx264), which is faster and gives better quality.
+			return startRawvideoNativeExport(
+				session,
+				hooks,
+				"WebCodecs only offers software H.264 on Linux",
 			);
 		}
 	} catch (error) {
