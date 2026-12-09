@@ -1,6 +1,9 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// The fork disables updates by default; these tests exercise the upstream updater.
+process.env.RECORDLY_ENABLE_AUTO_UPDATES = "1";
+
 const mocks = vi.hoisted(() => ({
 	settings: new Map<string, unknown>(),
 	canInstall: vi.fn(() => true),

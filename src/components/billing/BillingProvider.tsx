@@ -29,6 +29,7 @@ import {
 	parseCloudBillingStatus,
 } from "@/types/cloudBilling";
 import { hasVerifiedCheckoutPrice } from "./pricingOffer";
+import { PRICING_UI_ENABLED } from "./pricingUi";
 import { type CachedCloudUsage, readUsageCache, writeUsageCache } from "./usageCache";
 
 type Status = ReturnType<typeof parseCloudBillingStatus>;
@@ -561,6 +562,7 @@ export function BillingSessionProvider({
 				refresh: () => refresh(true),
 				refreshAfterSignIn,
 				openPricing: (reason) => {
+					if (!PRICING_UI_ENABLED) return;
 					// Press handlers may pass an event; anything unrecognised is a general upgrade.
 					setPricingReason(
 						typeof reason === "string" && UPGRADE_REASONS.has(reason)

@@ -7,7 +7,7 @@ export default defineConfig({
 		environment: "node",
 		// Keep unit tests independent of a developer's .env.local. Tests that
 		// cover flow-id routing opt in explicitly.
-		env: { VITE_OAUTH_FLOW_ID_REDIRECTS: "false" },
+		env: { VITE_OAUTH_FLOW_ID_REDIRECTS: "false", VITE_RECORDLY_PRICING_UI: "true" },
 		include: [
 			"src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
 			"electron/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",

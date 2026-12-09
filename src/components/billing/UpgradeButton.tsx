@@ -2,6 +2,7 @@ import { Button } from "@heroui/react";
 import { useScopedT } from "@/contexts/I18nContext";
 import { useBilling } from "./BillingProvider";
 import { getDiscountPercent, getPlusPrice } from "./pricingOffer";
+import { PRICING_UI_ENABLED } from "./pricingUi";
 
 export function UpgradeButton({
 	className,
@@ -23,7 +24,7 @@ export function UpgradeButton({
 	const percent = getDiscountPercent(getPlusPrice(catalog));
 	const discount =
 		!showDiscount || percent === null ? null : t("discount", "{{percent}}% off", { percent });
-	if (status?.billing.plan === "pro") return null;
+	if (!PRICING_UI_ENABLED || status?.billing.plan === "pro") return null;
 	const text = label ?? t("upgradeButtonLabel", "Upgrade");
 
 	return (
