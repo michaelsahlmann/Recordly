@@ -97,7 +97,8 @@ export function buildNativeVideoAudioMuxArgs(
 	if (audioMode === "copy-source" && canCopyAudioCodecIntoMp4(options.audioSourceCodec)) {
 		args.push("-c:a", "copy");
 	} else {
-		args.push("-c:a", "aac", "-b:a", "192k");
+		// FFmpeg 9.1's native AAC encoder can spin forever on mono input at 192 kbps.
+		args.push("-c:a", "aac", "-ac", "2", "-b:a", "192k");
 	}
 	if (
 		typeof options.outputDurationSec === "number" &&

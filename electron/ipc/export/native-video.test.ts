@@ -964,6 +964,16 @@ describe("buildNativeVideoAudioMuxArgs", () => {
 		expect(args.join(";")).not.toContain("-c:a;copy");
 	});
 
+	it("encodes AAC as stereo so mono microphone audio cannot stall FFmpeg 9.1", () => {
+		const args = buildNativeVideoAudioMuxArgs("video.mp4", "source.webm", "out.mp4", {
+			audioMode: "copy-source",
+			audioSourceCodec: "opus",
+			outputDurationSec: 60,
+		});
+
+		expect(args.join(";")).toContain("-c:a;aac;-ac;2;-b:a;192k");
+	});
+
 	it("transcodes unknown source audio instead of copying unsafe codecs into MP4", () => {
 		const args = buildNativeVideoAudioMuxArgs("video.mp4", "source.wav", "out.mp4", {
 			audioMode: "copy-source",
