@@ -219,13 +219,13 @@ describe("shouldExpandHudOverlayFallback", () => {
 		).toBe(true);
 	});
 
-	it("does not expand for webcam visibility outside recording", () => {
+	it("expands for the webcam preview before recording so the preview is not clipped", () => {
 		expect(
 			shouldExpandHudOverlayFallback({
 				fallbackExpanded: false,
 				recordingActive: false,
 				webcamPreviewVisible: true,
 			}),
-		).toBe(false);
+		).toBe(true);
 	});
 });

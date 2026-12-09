@@ -6,21 +6,22 @@ import {
 } from "./floatingWebcamPreview";
 
 describe("canShowFloatingWebcamPreview", () => {
-	it("shows the floating preview only when it was requested and passthrough is supported", () => {
+	it("shows the floating preview when it was requested and support is known", () => {
 		expect(canShowFloatingWebcamPreview(true, true)).toBe(true);
 		expect(canShowFloatingWebcamPreview(false, true)).toBe(false);
-		expect(canShowFloatingWebcamPreview(true, false)).toBe(false);
 		expect(canShowFloatingWebcamPreview(true, null)).toBe(false);
+	});
+
+	it("shows the preview in the expanded HUD when passthrough is unavailable (Linux)", () => {
+		expect(canShowFloatingWebcamPreview(true, false)).toBe(true);
+		expect(canShowFloatingWebcamPreview(false, false)).toBe(false);
 	});
 });
 
 describe("canToggleFloatingWebcamPreview", () => {
-	it("keeps the toggle visible while support is unknown or available", () => {
+	it("keeps the toggle visible on every platform", () => {
 		expect(canToggleFloatingWebcamPreview(null)).toBe(true);
 		expect(canToggleFloatingWebcamPreview(true)).toBe(true);
-	});
-
-	it("hides the toggle when the platform cannot support the floating preview", () => {
-		expect(canToggleFloatingWebcamPreview(false)).toBe(false);
+		expect(canToggleFloatingWebcamPreview(false)).toBe(true);
 	});
 });

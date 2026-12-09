@@ -548,9 +548,7 @@ ipcMain.on("hud-overlay-set-webcam-preview-visible", (_event, visible: boolean) 
 	}
 
 	hudOverlayWebcamPreviewVisible = nextVisible;
-	if (hudOverlayRecordingActive) {
-		applyHudOverlayBounds();
-	}
+	applyHudOverlayBounds();
 });
 
 ipcMain.on(

@@ -81,14 +81,15 @@ export function getHudOverlayWindowBounds(
 
 export function shouldExpandHudOverlayFallback({
 	fallbackExpanded,
-	recordingActive,
 	webcamPreviewVisible,
 }: {
 	fallbackExpanded: boolean;
 	recordingActive: boolean;
 	webcamPreviewVisible: boolean;
 }): boolean {
-	return fallbackExpanded || (recordingActive && webcamPreviewVisible);
+	// The floating webcam preview is shown before and during recording, so the
+	// non-passthrough HUD must be tall enough for it in both states.
+	return fallbackExpanded || webcamPreviewVisible;
 }
 
 export function resizeHudOverlayFallbackBounds(
