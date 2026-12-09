@@ -1,6 +1,7 @@
 export interface GpuSwitches {
 	useAngle?: string;
 	useGl?: string;
+	enableFeatures?: string[];
 	disableFeatures?: string[];
 	/**
 	 * Chromium 137+ no longer falls back to SwiftShader for WebGL on its own.
@@ -40,6 +41,16 @@ export function getGpuBlocklistOverrideSwitches(env: NodeJS.ProcessEnv = process
 		: [];
 }
 
+/**
+ * Opt-in hardware video decode through VA-API (RECORDLY_VAAPI_DECODE=1). On NVIDIA
+ * this needs libva-nvidia-driver (NVDEC backend); it decodes H.264 and VP9 on the GPU
+ * so the editor preview and export stop decoding the recording on the CPU.
+ */
+export function shouldEnableLinuxVaapiDecode(env: NodeJS.ProcessEnv): boolean {
+	const requested = env.RECORDLY_VAAPI_DECODE?.trim().toLowerCase();
+	return requested === "1" || requested === "true";
+}
+
 export function getGpuSwitches(
 	platform: NodeJS.Platform,
 	env: NodeJS.ProcessEnv = process.env,
@@ -60,6 +71,20 @@ export function getGpuSwitches(
 	}
 
 	if (platform === "linux") {
+		if (shouldEnableLinuxVaapiDecode(env)) {
+			return {
+				useGl: shouldForceLinuxEgl(env) ? "egl" : undefined,
+				enableFeatures: [
+					"VaapiVideoDecoder",
+					"VaapiOnNvidiaGPUs",
+					"VaapiIgnoreDriverChecks",
+					"AcceleratedVideoDecodeLinuxGL",
+				],
+				disableFeatures: ["VaapiVideoEncoder"],
+				enableSoftwareWebGl: true,
+				allowWebGlAfterGpuReset: true,
+			};
+		}
 		return {
 			useGl: shouldForceLinuxEgl(env) ? "egl" : undefined,
 			disableFeatures: ["VaapiVideoDecoder", "VaapiVideoEncoder"],

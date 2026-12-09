@@ -95,6 +95,21 @@ describe("getGpuSwitches", () => {
 		});
 	});
 
+	it("enables VA-API decode on Linux only when requested", () => {
+		expect(getGpuSwitches("linux", { RECORDLY_VAAPI_DECODE: "1" })).toEqual({
+			useGl: undefined,
+			enableFeatures: [
+				"VaapiVideoDecoder",
+				"VaapiOnNvidiaGPUs",
+				"VaapiIgnoreDriverChecks",
+				"AcceleratedVideoDecodeLinuxGL",
+			],
+			disableFeatures: ["VaapiVideoEncoder"],
+			enableSoftwareWebGl: true,
+			allowWebGlAfterGpuReset: true,
+		});
+	});
+
 	it("leaves Linux X11 GL selection to Chromium", () => {
 		expect(getGpuSwitches("linux", { XDG_SESSION_TYPE: "x11" })).toEqual({
 			useGl: undefined,
